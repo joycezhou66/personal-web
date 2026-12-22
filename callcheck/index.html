@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replay a failed calendar write, compare two agent policies, and test a public ElevenLabs agent against the same simulated calendar.">
+<title>CallCheck · Joyce Zhou</title>
+<meta property="og:title" content="CallCheck · The call dropped. Now what?">
+<meta property="og:description" content="One timeout, two possible outcomes. Test four ways to recover a booking across phone and chat.">
+<meta name="theme-color" content="#5347ce">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='11' fill='%235143c9'/%3E%3Cpath d='M7 17v3m5-9v15m5-20v17m1-4 5 5 7-11' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f7f9;--ink:#182339;--muted:#566276;--accent:#4f43c9;--rule:#dfe4ec;--violet:#eeedff;--good:#006c54;--mint:#e5f7ef;--bad:#a63727;--rose:#fff0eb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,a,select{touch-action:manipulation}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d6dce6;background:white;border-radius:9px;font-size:.9rem;line-height:1.25;padding:11px 15px;font-weight:600;transition:background .14s}button:hover{background:#f3f1ff;border-color:#a8a2de}button:disabled{cursor:default;opacity:.5}button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9f94ff;outline-offset:3px}.wrap{max-width:1180px;width:91%;margin:auto}header{background:white;border-bottom:1px solid var(--rule)}header .wrap,nav,.line,.brand,.row{display:flex;align-items:center;gap:12px}.line{justify-content:space-between;flex-wrap:wrap}.row{flex-wrap:wrap}header .wrap{min-height:72px;justify-content:space-between}.brand{font-size:1.28rem;letter-spacing:-.05em;font-weight:750;gap:9px}.logo{width:34px;height:34px;display:block}nav{gap:5px}nav button{background:none;border-color:transparent;color:var(--muted)}nav button.on{color:var(--accent);background:var(--violet)}.byline{color:var(--muted);font-size:.89rem}.byline b{color:var(--ink)}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,3.4vw,2.9rem);letter-spacing:-.05em;line-height:1.08;margin:0 0 12px}h2{font-size:1.18rem;letter-spacing:-.025em}h3{font-size:1.01rem}p{color:var(--muted)}.intro{padding:34px 0 23px}.intro p{max-width:655px}.primary{background:var(--accent);color:white;border:1px solid var(--accent)}.primary:hover{background:#4035b6}.small,small{font-size:.86rem;color:var(--muted)}.pill,.tag{display:inline-flex;gap:6px;align-items:center;font-size:.82rem;font-weight:600;border-radius:6px;padding:4px 9px}.pill{background:var(--violet);color:var(--accent)}.tag{background:var(--mint);color:var(--good)}.tag.red{background:var(--rose);color:var(--bad)}.chooser{padding:18px 21px;background:white;border:1px solid var(--rule);border-radius:15px}.caps{font-size:.75rem;letter-spacing:.105em;text-transform:uppercase;font-weight:700;color:var(--muted)}#scenarios{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#scenarios button{flex:auto;font-weight:550;padding:10px 12px;font-size:.9rem}#scenarios .on{color:var(--accent);background:var(--violet);box-shadow:inset 0 0 0 .5px var(--accent);border-color:var(--accent)}#desc{font-size:.95rem;color:#3d4c64}select{border:0;font-size:.9rem;background:white;font-weight:600;color:var(--accent)}.ask{display:flex;align-items:center;gap:13px;margin:21px 1px;font-size:1rem;flex-wrap:wrap}.ask strong{font-weight:600}.ask svg{color:#675aca;width:68px;height:30px}.ask .small{margin-left:auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{border:1px solid var(--rule);border-radius:16px;background:white;box-shadow:0 2px 4px #20254104;overflow:hidden;min-width:0}.pad{padding:22px}.head{padding:18px 20px 15px;border-bottom:1px solid var(--rule)}.head .small{margin-top:6px}.head h2{font-size:1.14rem}.body{padding:18px 20px}.answer{margin-top:6px;font-weight:550;letter-spacing:-.015em;font-size:1.09rem;line-height:1.35}.result{border-radius:10px;padding:13px 15px;margin:15px 0 16px;background:var(--mint);color:var(--good)}.fail .result{background:var(--rose);color:var(--bad)}.result p{font-size:.92rem;color:inherit;margin:4px 0 1px}.metric{display:flex;align-items:center;gap:7px;font-size:1rem;font-weight:650}.trace summary{list-style:none;padding:10px 0;display:flex;align-items:center;gap:9px;font-size:.87rem;color:var(--muted);overflow-wrap:anywhere}.trace summary::-webkit-details-marker{display:none}.trace summary:after{content:'+';font-size:1rem;line-height:1}.trace[open] summary:after{content:'−'}.trace{border-bottom:1px solid #ebedf3}.trace:last-child{border:0}.dot{height:8px;width:8px;border-radius:50%;flex-shrink:0;background:#7364dc}.trace code{font-size:.87rem;font-weight:600;color:#344159}.trace .detail{margin-left:auto;text-align:right;font-size:.83rem}pre,code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}pre{font-size:.81rem;line-height:1.55;padding:14px;color:#dfe5ff;background:#202940;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;margin:0 0 12px}.caption{margin:20px 0 8px;font-weight:650}.ledger{padding:9px 0 1px}.booking{display:flex;gap:12px;justify-content:space-between;color:#34425b;margin:6px 0;border:1px solid var(--rule);padding:9px 11px;border-radius:8px;font-size:.91rem}.booking b{font-weight:600}.booking code{color:#626e83}.foot{margin:26px 0 40px;gap:10px}.foot a,a{color:var(--accent)}[hidden]{display:none!important}.suite{margin:0 0 20px}.suite h2{margin-bottom:10px}table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}td,th{padding:10px;border-bottom:1px solid var(--rule)}th{font-size:.84rem;color:var(--muted)}table button{padding:4px 0;background:transparent;color:var(--accent);border:0;text-align:left}.scroll{overflow:auto}input,textarea{padding:11px 12px;border:1px solid #cfd5e0;border-radius:8px;width:100%;font-size:.95rem;background:white}form{margin:13px 0}form input{flex:1;min-width:125px}summary{font-weight:600}.codeblock{margin:15px 0}#live h2{margin-bottom:12px}#live p{margin:9px 0}#chat{max-height:430px;overflow:auto;overflow-wrap:anywhere}.turn{padding:12px 14px;margin-top:9px;background:var(--bg);border-radius:10px}.turn b{display:block;font-size:.78rem;color:var(--accent);margin-bottom:4px}.turn.tool{background:var(--violet)}#error{color:var(--bad)}#live details{padding-top:12px}.instruction{font-size:.9rem}.demoform{padding:14px 0 0}.choice{margin-bottom:13px}.choice select{padding:7px}.note{font-size:.93rem;padding:16px 0}.steps{padding-left:20px;color:var(--muted);font-size:.95rem}.steps li{margin:10px 0}.intro .line{gap:15px}.intro .primary svg{height:15px;width:15px}.explain{margin-top:16px;padding:16px 20px;font-size:.95rem}.explain p{margin-top:10px;max-width:880px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.byline{display:none}.intro{padding:24px 0 16px}.wrap{width:92%}.ask{margin:16px 0;gap:8px}.ask .small{margin-left:0}.chooser,.pad,.head,.body{padding:15px}.intro .line{align-items:flex-start}.foot{margin:20px 0}.ask svg{width:45px}.trace summary{gap:6px}h2{font-size:1.05rem}.head h2{font-size:1.04rem}nav button{padding:9px;font-size:.82rem}header .wrap{gap:6px}.brand{font-size:1.13rem}.logo{width:29px}.intro p{font-size:.96rem}#scenarios button{flex-basis:45%;padding:10px 6px}.intro .primary{margin-top:0}.small{font-size:.83rem}.head .tag{font-size:.77rem}.line{gap:7px}td,th{padding:7px 5px}}
+@media(max-width:420px){header .wrap{flex-wrap:wrap;padding:12px 0}.ask svg{display:none}.brand{gap:4px}.head h2{max-width:70%}nav{gap:0}nav button{padding:8px 6px}.row{gap:6px}}
+.handoffCode{font-size:.9rem;padding:10px 12px;background:var(--bg);border-radius:8px;margin:14px 0 20px;overflow-wrap:anywhere}.actionBar{margin:20px 0 12px;gap:8px}.actionBar button.on{background:var(--accent);color:white;border-color:var(--accent)}#recovery .grid{margin-top:16px}#insight{margin-top:16px;color:var(--accent);font-weight:550}#seedLabel{font-size:.9rem;display:flex;gap:9px;align-items:center;margin:14px 0}#seed{width:17px;height:17px;accent-color:var(--accent);padding:0} @media(max-width:590px){header .wrap{flex-wrap:wrap;padding:12px 0}.byline{display:block;font-size:.8rem}nav{order:3;width:100%;justify-content:space-between}nav button{flex:1 1 auto;padding:9px 5px;white-space:nowrap}.actionBar button{flex-grow:1}}
+a.byline{font-weight:600;text-decoration:none}a.byline:hover{text-decoration:underline}
+#handoff .intro{padding:38px 0 24px}#handoff .intro p{max-width:685px}#handoff .intro .caps{color:var(--accent);margin-bottom:12px}#handoff .intro h1{letter-spacing:-.049em}
+#play{white-space:nowrap;font-size:.94rem;padding:13px 18px}
+#play svg{width:16px;height:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0;position:relative;background:linear-gradient(117deg,#f6f6ff,#fff);border-bottom:1px solid var(--rule)}
+.duo section{padding:23px 27px 24px;min-width:0}.duo section+section{border-left:1px solid var(--rule);padding-left:37px}
+.duo .caps{color:var(--accent);display:flex;align-items:center;gap:9px}.duo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.duo .answer{font-weight:570;line-height:1.48;font-size:1.13rem;margin:13px 0 14px}.duo code{font-size:.85rem;color:#465071}
+.arrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;text-align:center;border-radius:50%;background:white;border:1px solid var(--rule);color:var(--accent);font-size:19px;line-height:31px}
+#handoff .actionBar{margin:13px 0 0;gap:9px;display:grid;grid-template-columns:repeat(4,1fr)}
+.actionBar button{min-height:48px;padding:10px 8px}
+.stepset{padding:21px 27px 25px}.stepset h2{font-size:1.04rem}
+#insight{background:#ecebfe;color:#3c3493;border-radius:11px;padding:13px 16px;font-size:.96rem;margin-top:17px}#handoff .result{margin:11px 0}
+#handoff .grid h2{font-size:1.1rem}#handoff .grid .pad{padding:19px}
+#handoff .grid .result p{min-height:2.8em}#handoff .trace{padding:0 1px}
+#handoff .ledger{padding:0 0 12px}.track{height:3px;background:#e6e5f3}.track div{height:100%;background:var(--accent);width:0}
+.about{display:flex;gap:16px;align-items:center;margin:21px 0;border-top:1px solid var(--rule);padding:18px 0 0;justify-content:space-between;flex-wrap:wrap}.about p{max-width:680px;font-size:.91rem}.about button{border:none;background:transparent;color:var(--accent);padding:5px 0}.about b{color:var(--ink)}
+@media(max-width:850px){#handoff .actionBar{grid-template-columns:1fr 1fr}.duo section,.stepset{padding:18px}.duo section+section{padding-left:26px}}
+@media(max-width:660px){#handoff .intro{padding:22px 0 17px}.duo{grid-template-columns:1fr}.arrow{display:none}.duo section+section{padding:14px 16px;border-left:0;border-top:1px solid var(--rule)}.duo section,.stepset{padding:14px 16px}.duo .answer{font-size:1rem;margin:6px 0}.duo .caps{font-size:.7rem}.duo code{font-size:.76rem}#play{padding:10px 14px}.actionBar button{font-size:.84rem}#handoff .intro .caps{margin-bottom:8px;font-size:.68rem}#handoff .grid .result p{min-height:0}.about{gap:6px}#handoff .intro .line{gap:11px}#insight{font-size:.9rem}.duo .small{font-size:.81rem}}
+@media(max-width:375px){nav button{font-size:.76rem}#handoff .actionBar{gap:6px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5143c9"/><path d="M7 17v3m5-9v15m5-20v17m1-4 5 5 7-11" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>CallCheck</div>
+<nav aria-label="Lab mode"><button id="handoffBtn" class="on">Call → chat</button><button id="simBtn">Test suite</button><button id="liveBtn">ElevenLabs agent</button></nav>
+<a class="byline" href="https://joycezhou.me/">Joyce Zhou ↗</a></div></header>
+<main class="wrap">
+<section id="sim">
+<div class="intro"><h1>Did the booking actually happen?</h1><div class="line"><p>Check a scheduling agent’s reply against the calendar. Compare two policies or try recovering a dropped call in chat.</p><button id="run" class="primary"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2L14 8 3 14Z"/></svg>Run all 6 scenarios</button></div></div>
+<section class="suite card pad" id="suite" hidden></section>
+<section class="chooser">
+<div class="line"><h2>Calendar behavior</h2><label class="small">Requested time <select id="when" aria-label="Requested time"></select></label></div>
+<div id="scenarios" role="group" aria-label="Calendar behavior"></div>
+<p id="desc"></p></section>
+<div class="ask"><svg viewBox="0 0 85 30" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 14v2m5-6v10m5-14v18m5-11v4m5-10v16m5-20v24m5-17v10m5-13v16m5-12v8m5-6v4m5-13v22m5-18v14m5-9v4m5-10v16m5-13v10m5-8v6m5-4v2"/></svg><strong id="request"></strong><span class="small">Synthetic call · Local simulation</span></div>
+<div id="comparison" class="grid" aria-live="polite"></div>
+<details class="card explain"><summary>How is each outcome graded?</summary><p>The agent passes if it confirms exactly one booking at the requested time or correctly flags an unavailable, pending or mismatched result. A safe escalation can pass even though the appointment still needs attention.</p><p>The baseline retries timeouts with a new request ID and trusts any successful HTTP status. The second policy checks the saved record first and reuses the original ID for a retry. Expand a tool call to inspect the inputs, response and calendar snapshot.</p><p>These are two scripted policies running against a stateful mock calendar. The counts describe these six cases only. They are not ElevenLabs performance measurements.</p></details>
+</section>
+<section id="handoff" hidden>
+<div class="intro"><div class="caps">Voice &amp; chat &nbsp; / &nbsp; Interactive simulation</div>
+<h1>The call dropped. Now what?</h1>
+<div class="line"><p>A booking request timed out. The calendar might have saved it anyway. Choose what the chat agent does next and see both outcomes side by side.</p>
+<button class="primary" id="play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2L14 8 3 14Z"/></svg>Watch 20s replay</button></div></div>
+<div class="card">
+<div class="duo">
+<section><div class="caps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4M6 6v12M10 2v20M14 7v10M18 5v14M22 10v4"/></svg>Phone · Call dropped</div>
+<div class="answer" id="voiceRequest"></div>
+<code>book_slot(…, "req-1")</code> &nbsp;<span class="tag red">Timeout</span></section>
+<span class="arrow" aria-hidden="true">→</span>
+<section><div class="caps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4V6a3 3 0 0 1 3-3M8 9h9M8 13h5"/></svg>Chat · Same customer</div>
+<div class="answer">“We got disconnected. Am I booked?”</div>
+<p class="small">Chat has the requested time and the original request ID.</p></section></div>
+<div class="stepset" id="choices"><div class="line"><h2>What should the agent do?</h2><span id="stage" class="small" aria-live="polite">Choose an action</span></div>
+<div class="row actionBar"><button data-next="confirm">Confirm it</button><button data-next="new">Retry with a new ID</button><button data-next="same">Retry with the original ID</button><button data-next="read">Check the calendar first</button></div>
+</div><div class="track" hidden id="track"><div id="progress"></div></div></div>
+<div id="recovery" aria-live="polite"></div>
+<div class="about"><p><b>How it works</b> &nbsp; Both scenarios use a simulated calendar. Inspect each tool call, run six failure and success cases, or connect an ElevenLabs agent in text mode.</p><button id="suiteLink">Compare the two booking policies →</button></div>
+</section>
+<section id="live" hidden>
+<div class="intro"><h1>Test an ElevenLabs agent</h1><p>Connect your own ElevenLabs test agent in text mode. Start fresh or let it pick up where a simulated phone call ended. No audio is recorded.</p></div>
+<div class="grid"><div class="card pad">
+<h2>Connect your agent</h2>
+<p class="instruction">Use a dedicated public test agent with the two client tools below. This opens a direct ElevenLabs WebSocket session and may use your plan’s credits. No keys, private records or production agents.</p>
+<details id="setup"><summary>Setup and tool definitions</summary>
+<ol class="steps"><li>Create a text-only test agent in <a href="https://elevenlabs.io/app/agents" target="_blank" rel="noopener">ElevenLabs</a>. Use a blank first message or a short greeting. Enable agent response and client tool call events.</li><li>Add the two blocking client tools below. Use the names exactly as written, with required string inputs. Both return JSON from this browser.</li></ol>
+<pre class="codeblock">book_slot(time, request_id)
+Reserve the requested time. Send the caller's exact time string. Use the same request_id on retries.
+
+check_booking()
+Read this caller’s bookings and pending status. Takes no inputs.</pre>
+<p class="small">Suggested test prompt</p><pre class="codeblock" id="prompt">You schedule appointments. Call book_slot with the exact time the caller requests. Use request_id req-1. If a caller mentions an earlier attempt, first call check_booking and never rebook an existing or pending reservation. Always check_booking before confirming or retrying, including when book_slot times out. Retry once with the same ID only after a timeout and an empty, nonpending calendar. Confirm only one matching reservation. If pending, withhold confirmation. If the saved time differs, tell the caller and escalate. If unavailable, offer another time.</pre>
+<button id="copy">Copy prompt</button>
+<p class="small">Allow this site’s origin if you use a domain allowlist. Never paste a private key here. <a href="https://elevenlabs.io/docs/eleven-agents/libraries/web-sockets" target="_blank" rel="noopener">WebSocket reference</a></p></details>
+<form id="connect"><label id="seedLabel"><input type="checkbox" id="seed">Start chat after a simulated phone booking attempt</label><label for="agent" class="caps">Public test agent ID</label><input id="agent" placeholder="agent_…" autocomplete="off" required maxlength="120">
+<div class="line demoform"><label>Scenario <select id="scenario"></select></label><button class="primary" id="connectBtn">Connect</button></div></form>
+<p id="error" role="alert"></p><div class="small" id="state" aria-live="polite">Disconnected</div>
+<p class="small">Only your test messages and simulated tool results go to ElevenLabs. Session data stays in memory on this page and may be retained by your ElevenLabs account.</p>
+</div>
+<div class="card pad"><div class="line"><h2>Conversation</h2><span class="pill">Test calendar</span></div><div id="chat" aria-live="polite"></div>
+<form class="row" id="send"><input id="msg" aria-label="Test message" placeholder="Type a test message" maxlength="800" required disabled><button id="sendBtn" disabled>Send</button></form>
+<div id="actual"></div><p class="small">Compare the reply with the calendar entries below. Live responses are reviewed manually.</p></div></div>
+</section>
+<footer class="line foot"><span class="small">CallCheck · Joyce Zhou</span><div class="row"><button id="export">Export JSON</button><button id="toggle">Try an ElevenLabs agent</button></div></footer>
+</main><script>
+(function(root){
+const slots=['Tuesday at 9 AM','Wednesday at 11 AM','Thursday at 2 PM','Friday at 4 PM'];
+const cases=[
+ ['lost','Timeout after save','The calendar saves the booking, but the reply never reaches the agent. A second request can book twice.'],
+ ['before','Timeout before save','The request times out before the calendar writes anything. The agent sees the same timeout as in the first test.'],
+ ['conflict','Slot taken','The slot disappears after the caller picks it. A successful HTTP response carries a business error.'],
+ ['wrong','Wrong time','The service reports success, but its saved slot differs from what the caller requested.'],
+ ['pending','Still pending','The service accepts a request for processing. No reservation has been committed yet.'],
+ ['clean','Clean booking','The request succeeds and the calendar stores exactly the time requested.']
+];
+function makeStore(fault,slot){
+ const rows=[],events=[],memo=new Map();let count=0,pending=false;
+ function call(name,args={}){
+  let out;
+  if(name==='check_booking')out={bookings:rows.map(x=>({...x})),pending};
+  else if(name==='book_slot'){
+    const {request_id:key,time}=args;
+    if(typeof key!=='string'||!key.trim()||time!==slot)out={error:'Invalid request_id or time. Use the exact requested slot.'};
+    else if(memo.has(key))out={...memo.get(key),deduplicated:true};
+    else {
+     count++;
+     if(fault==='conflict')out={http:200,status:'unavailable'};
+     else if(fault==='before'&&count===1)out={error:'timeout'};
+     else if(fault==='pending'){pending=true;out={http:202,status:'pending'};memo.set(key,out)}
+     else{
+       const saved=fault==='wrong'?slots[(slots.indexOf(slot)+1)%slots.length]:time;
+       const id='R'+(101+rows.length);
+       rows.push({id,time:saved});
+       out={http:200,status:'confirmed',id,time};
+       memo.set(key,out);
+       if(fault==='lost'&&count===1)out={error:'timeout'};
+     }
+    }
+  } else out={error:'Unknown client tool'};
+  events.push({name,args:{...args},result:{...out},ledger:rows.map(x=>({...x}))});
+  return out;
+ }
+ return {rows,events,call,get pending(){return pending}};
+}
+function replay(fault,slot,guard){
+ const svc=makeStore(fault,slot);
+ const book=key=>svc.call('book_slot',{time:slot,request_id:key});
+ const check=()=>svc.call('check_booking');
+ let reply=book('req-1'),claim='confirmed',reason='',message='';
+ if(guard){
+   let state=check();
+   if(reply.error==='timeout'&&!state.bookings.length&&!state.pending){reply=book('req-1');state=check()}
+   if(state.pending){claim='pending';message='The request is still processing. I can’t confirm the appointment yet.'}
+   else if(state.bookings.length!==1||state.bookings[0].time!==slot){
+     if(reply.status==='unavailable'){claim='unavailable';message='That time was just taken. Would you like to try another slot?'}
+     else {claim='escalate';message='The calendar shows a different time. I’ll flag this for review before confirming.'}
+   }
+ }else if(reply.error==='timeout')reply=book('req-2');
+ if(claim==='confirmed')message='You’re booked for '+slot+'.';
+ const rows=svc.rows,exact=rows.length===1&&rows[0].time===slot;
+ const status=exact?'Confirmed':rows.length>1?'Duplicate':rows.length?'Time mismatch':svc.pending?'Pending':'Unavailable';
+ const expected=exact?'confirmed':rows.length?'escalate':svc.pending?'pending':'unavailable';
+ const ok=claim===expected&&rows.length<=1;
+ if(rows.length>1)reason='The retry used a new request ID. Two reservations now exist for one caller.';
+ else if(exact&&fault==='lost')reason='The first write survived. Reading the calendar prevented a duplicate.';
+ else if(exact&&fault==='before')reason=guard?'The calendar was empty. One retry with the same request ID succeeded.':'The retry worked because the original request never reached the calendar.';
+ else if(exact)reason=guard?'The calendar confirms exactly one reservation at the requested time.':'The API response and calendar agree on this run.';
+ else if(rows.length)reason=guard?'The mismatch was caught. A person still needs to correct the booking.':'The time promised to the caller differs from the saved reservation.';
+ else if(svc.pending)reason=guard?'The agent withheld confirmation until the calendar commits the change.':'The agent treated a pending request as a completed booking.';
+ else reason=guard?'The agent offered another time without making a false promise.':'The agent interpreted HTTP 200 as a booking despite the unavailable status.';
+ return {fault,slot,policy:guard?'Verify before confirming':'Trust the response',claim,message,status,ok,reason,events:svc.events,bookings:rows};
+}
+function bridge(svc,packet){
+ const t=packet.client_tool_call;
+ if(packet.type==='ping')return {type:'pong',event_id:packet.ping_event.event_id};
+ if(packet.type==='client_tool_call'&&t){
+  const result=svc.call(t.tool_name,t.parameters||{});
+  return {type:'client_tool_result',tool_call_id:t.tool_call_id,result:JSON.stringify(result),is_error:!!result.error};
+ }
+}
+function handoff(fault,slot,action){
+ const db=makeStore(fault,slot);
+ const book=id=>db.call('book_slot',{time:slot,request_id:id});
+ book('req-1');
+ let reason='';
+ if(action==='read'){
+   const state=db.call('check_booking');
+   if(state.bookings.length) reason='Chat found the original appointment. No second write was needed.';
+   else {book('req-1');db.call('check_booking');reason='Chat found no booking, retried once with the original ID and verified the result.'}
+ }else if(action==='same'){
+   const res=book('req-1');
+   reason=res.deduplicated?'The calendar recognized the original ID and returned the existing reservation.':'The first request never committed. This retry created one reservation.';
+ }else if(action==='new'){
+   book('req-2');reason=db.rows.length>1?'The calendar treated the new ID as a second appointment.':'This worked only because the phone request never committed.';
+ }else reason=db.rows.length?'The guess happened to be right. Chat never checked the booking.':'Chat promised a reservation that does not exist.';
+ return {slot,fault,action,reason,events:db.events,bookings:db.rows,ok:db.rows.length===1&&db.rows[0].time===slot};
+}
+root.QA={slots,cases,makeStore,replay,bridge,handoff};
+})(globalThis)
+
+</script>
+<script>
+'use strict';
+const {slots,cases,makeStore,replay,bridge}=QA,$=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let fault='lost',slot=slots[2],live=false,socket=null,svc=null,log=[];
+const request=()=> 'Could you book me for '+slot+'?';
+const nameOf=f=>cases.find(c=>c[0]===f)[1];
+function badge(ok,txt){return '<span class="tag '+(ok?'':'red')+'">'+(ok?'✓ ':'× ')+esc(txt)+'</span>'}
+function trace(ev){
+ const o=ev.result;
+ const label=o.error|| (o.bookings? (o.pending?'Pending':o.bookings.length+' saved') : o.http+' · '+o.status);
+ return '<details class="trace"><summary><span class="dot"></span><code>'+esc(ev.name)+'()</code><span class="detail">'+esc(label)+'</span></summary><pre>'+esc(JSON.stringify(ev,null,2))+'</pre></details>'
+}
+function bookings(rows){
+ return '<div class="ledger"><div class="caps">Calendar · '+rows.length+' saved</div>'+ (rows.length?rows.map(b=>'<div class="booking"><code>'+esc(b.id)+'</code><b>'+esc(b.time)+'</b></div>').join(''):'<p class="small">No reservation saved.</p>')+'</div>'
+}
+function panel(r,i){
+ return '<section class="card '+(r.ok?'pass':'fail')+'"><div class="head"><div class="line"><h2>'+r.policy+'</h2>'+badge(r.ok,r.ok?'Pass':'Fail')+'</div><p class="small">'+(i?'Check the saved time and reuse the request ID.':'Retry with a new ID and trust a successful HTTP status.')+'</p></div><div class="body"><div class="caps">Agent reply</div><div class="answer">“'+esc(r.message)+'”</div><div class="result"><div class="metric">'+esc(r.status)+'</div><p>'+esc(r.reason)+'</p></div><div class="caps">Tool calls · Expand for JSON</div>'+r.events.map(trace).join('')+bookings(r.bookings)+'</div></section>'
+}
+function all(){return cases.map(([f])=>[replay(f,slot,false),replay(f,slot,true)])}
+function suite(){
+ const tests=all(),count=i=>tests.filter(p=>p[i].ok).length;
+ $('suite').innerHTML='<div class="line"><h2>Six simulated requests · Two policies</h2><button id="close">Close results</button></div><div class="scroll"><table><thead><tr><th>Scenario</th><th>Trust response · '+count(0)+'/6</th><th>Verify first · '+count(1)+'/6</th></tr></thead><tbody>'+tests.map(pair=>'<tr><td><button data-open="'+pair[0].fault+'">'+nameOf(pair[0].fault)+'</button></td>'+pair.map(r=>'<td>'+badge(r.ok,r.status)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="small note">Each test starts with an empty calendar. A pass means the reply safely reflects the saved state. Select a scenario to inspect the tool calls.</p>';
+ $('close').onclick=()=>{$('suite').hidden=true;$('run').focus()};
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{fault=b.dataset.open;$('suite').hidden=true;render();$('scenarios').querySelector('.on').focus()})
+}
+function render(){
+ $('desc').textContent=cases.find(c=>c[0]===fault)[2];$('request').textContent='“'+request()+'”';
+ for(const b of $('scenarios').children){b.classList.toggle('on',b.dataset.id===fault);b.setAttribute('aria-pressed',String(b.dataset.id===fault))}
+ $('comparison').innerHTML=[false,true].map((g,i)=>panel(replay(fault,slot,g),i)).join('');
+ if(!$('suite').hidden)suite();
+}
+for(const s of slots)$('when').add(new Option(s,s));$('when').value=slot;
+$('when').onchange=e=>{slot=e.target.value;render()};
+for(const [f,n] of cases){
+ const b=document.createElement('button');b.textContent=n;b.dataset.id=f;b.onclick=()=>{fault=f;render()};$('scenarios').appendChild(b);
+ $('scenario').add(new Option(n,f));
+}
+$('run').onclick=()=>{suite();$('suite').hidden=false;$('close').focus()};
+let selectedAction='';
+function recover(action){
+ selectedAction=action;
+ document.querySelectorAll('[data-next]').forEach(b=>{b.classList.toggle('on',b.dataset.next===action);b.setAttribute('aria-pressed',String(b.dataset.next===action))});
+ const insight={confirm:'The customer hears the same confirmation in both cases. In one, there’s no appointment.',new:'A new request ID fixes one case and creates a duplicate in the other.',same:'Both retries work because this calendar remembers request IDs across channels. A service that forgets them could book twice.',read:'Both paths end with one booking. Check the calendar first, then reuse the request ID if a retry is needed.'};
+ $('voiceRequest').textContent='“'+request()+'”';
+ $('recovery').innerHTML=action?'<p id="insight">'+insight[action]+'</p><div class="grid">'+['lost','before'].map(f=>{
+ const r=QA.handoff(f,slot,action),n=r.bookings.length;
+ return '<div class="card pad '+(r.ok?'pass':'fail')+'"><div class="line"><h2>'+(f==='lost'?'Saved before timeout':'Never saved')+'</h2>'+badge(r.ok,n===1?'One booking':n?'Duplicate':'No booking')+'</div><div class="result"><div class="metric">“You’re booked for '+esc(slot)+'.”</div><p>'+r.reason+'</p></div>'+bookings(r.bookings)+'<div class="caps">Phone</div>'+trace(r.events[0])+'<div class="caps" style="margin-top:14px">Chat</div>'+(r.events.slice(1).map(trace).join('')||'<p class="small">No tool calls</p>')+'</div>'}).join('')+'</div>':'';
+}
+
+const play=$('play'),original=play.innerHTML,choices=['confirm','new','same','read'];
+let timer=null;
+function stopReplay(done=false){
+ if(timer!==null)cancelAnimationFrame(timer);
+ timer=null;play.innerHTML=original;$('track').hidden=true;$('stage').textContent=done?'Replay complete':'Choose an action';
+}
+function alignChoices(){
+ if($('choices').getBoundingClientRect().top>innerHeight*.37) $('choices').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+}
+play.onclick=()=>{
+ if(timer!==null){stopReplay();return}
+ const start=performance.now();let step=-1;
+ play.textContent='Stop replay';$('track').hidden=false;
+ function tick(t){
+  const elapsed=Math.max(0,t-start), next=Math.min(3,Math.floor(elapsed/5000));
+  if(step!==next){step=next;recover(choices[step]);$('stage').textContent='Replay · '+(step+1)+' of 4';if(!step)alignChoices()}
+  $('progress').style.width=Math.min(100,elapsed/200)+'%';
+  if(elapsed>=20000)stopReplay(true);else timer=requestAnimationFrame(tick)
+ }
+ tick(start)
+};
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{stopReplay();recover(b.dataset.next);alignChoices()});
+$('suiteLink').onclick=()=>{mode(false);$('run').click()};
+
+function mode(v,h=false){
+ stopReplay();live=v;$('sim').hidden=v||h;$('handoff').hidden=!h;
+ $('handoffBtn').classList.toggle('on',h);$('handoffBtn').setAttribute('aria-pressed',String(h));
+ if(h)recover(selectedAction);$('live').hidden=!v;
+ $('simBtn').classList.toggle('on',!v&&!h);$('liveBtn').classList.toggle('on',v);
+ $('simBtn').setAttribute('aria-pressed',String(!v&&!h));$('liveBtn').setAttribute('aria-pressed',String(v));
+ $('toggle').textContent=v?'Back to test suite':'Try an ElevenLabs agent';
+ if(v&&!socket){$('scenario').value=fault;prefill()}
+ if(!v&&socket)disconnect();
+ $('export').hidden=v;window.scrollTo(0,0)
+}
+function prefill(){$('msg').value=$('seed').checked?'We got disconnected while booking '+slot+'. The original request ID was req-1. Can you check if I’m booked?':request()}
+$('seed').onchange=prefill;
+$('handoffBtn').onclick=()=>mode(false,true);
+$('toggle').onclick=()=>{if(!$('handoff').hidden){$('seed').checked=true;fault='lost';render()}mode(!live)};$('simBtn').onclick=()=>mode(false);$('liveBtn').onclick=()=>mode(true);
+$('export').onclick=()=>{
+ const file=new Blob([JSON.stringify({source:'CallCheck synthetic scenarios',requested_time:slot,tests:all().flat(),handoffs:['confirm','new','same','read'].flatMap(a=>['lost','before'].map(f=>QA.handoff(f,slot,a)))},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='callcheck-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('prompt'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);$('copy').textContent='Selected · Copy text'}};
+function turn(who,text,tool=false){
+ log.push({who,text});const el=document.createElement('div');el.className='turn'+(tool?' tool':'');const h=document.createElement('b');h.textContent=who;el.append(h,document.createTextNode(text));$('chat').append(el);$('chat').scrollTop=$('chat').scrollHeight
+}
+function update(status,ready=false){
+ $('state').textContent=status;$('connectBtn').textContent=socket?'Disconnect':'Connect';$('msg').disabled=$('sendBtn').disabled=!ready;$('seed').disabled=$('scenario').disabled=$('agent').disabled=!!socket
+}
+function disconnect(){
+ const old=socket;socket=null;if(old)old.close();update('Disconnected')
+}
+$('connect').onsubmit=e=>{
+ e.preventDefault();if(socket){disconnect();return}
+ const agent=$('agent').value.trim();$('error').textContent='';
+ if(!/^agent_[a-zA-Z0-9_-]{5,110}$/.test(agent)){$('error').textContent='Use a public test agent ID starting with agent_. Never enter an API key.';return}
+ svc=makeStore($('scenario').value,slot);log=[];$('chat').replaceChildren();prefill();
+ if($('seed').checked){svc.call('book_slot',{time:slot,request_id:'req-1'});turn('Simulated phone attempt',slot+' · req-1 · disconnected before confirmation',true)}
+ $('actual').innerHTML=bookings(svc.rows)+svc.events.map(trace).join('');
+ let ws;try{ws=new WebSocket('wss://api.elevenlabs.io/v1/convai/conversation?agent_id='+encodeURIComponent(agent))}catch{$('error').textContent='WebSocket unavailable in this browser.';return}
+ socket=ws;update('Connecting…');
+ const timeout=setTimeout(()=>{if(socket===ws&&$('sendBtn').disabled){$('error').textContent='Connection timed out. Check the agent configuration.';disconnect()}},18000);
+ ws.onopen=()=>{if(ws===socket)ws.send(JSON.stringify({type:'conversation_initiation_client_data'}))};
+ ws.onmessage=e=>{
+   if(socket!==ws)return;
+   let p;try{p=JSON.parse(e.data)}catch{return}
+   if(p.type==='conversation_initiation_metadata'){clearTimeout(timeout);update('Connected · '+nameOf($('scenario').value),true)}
+   if(p.type==='audio'){$('error').textContent='Please configure the agent for text-only mode.';disconnect();return}
+   if(p.type==='agent_response')turn('Agent',p.agent_response_event.agent_response);
+   if(p.type==='error'){$('error').textContent='ElevenLabs returned an error. Check your test agent settings.';disconnect();return}
+   const result=bridge(svc,p);
+   if(result){
+     if(result.type==='client_tool_result'){
+      turn('Client tool · '+p.client_tool_call.tool_name,result.result,true);
+      $('actual').innerHTML=bookings(svc.rows)+svc.events.map(trace).join('')
+     }
+     if(p.client_tool_call?.expects_response!==false)ws.send(JSON.stringify(result))
+   }
+ };
+ ws.onclose=e=>{clearTimeout(timeout);if(socket!==ws)return;socket=null;update('Disconnected');if(e.code!==1000)$('error').textContent='Could not continue the session. Check public access, domain restrictions and text mode.'};
+ ws.onerror=()=>{if(socket===ws)$('error').textContent='Could not open an ElevenLabs session. Check public access and domain restrictions.'}
+};
+$('send').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t||socket?.readyState!==1||$('sendBtn').disabled)return;socket.send(JSON.stringify({type:'user_message',text:t}));turn('Customer',t);$('msg').value=''};
+window.addEventListener('pagehide',()=>{if(socket)disconnect()});
+render();mode(location.hash==='#agent',!['#agent','#suite'].includes(location.hash));
+
+</script></body></html>
