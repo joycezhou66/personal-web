@@ -32,14 +32,79 @@ a.byline{font-weight:600;text-decoration:none}a.byline:hover{text-decoration:und
 @media(max-width:850px){#handoff .actionBar{grid-template-columns:1fr 1fr}.duo section,.stepset{padding:18px}.duo section+section{padding-left:26px}}
 @media(max-width:660px){#handoff .intro{padding:22px 0 17px}.duo{grid-template-columns:1fr}.arrow{display:none}.duo section+section{padding:14px 16px;border-left:0;border-top:1px solid var(--rule)}.duo section,.stepset{padding:14px 16px}.duo .answer{font-size:1rem;margin:6px 0}.duo .caps{font-size:.7rem}.duo code{font-size:.76rem}#play{padding:10px 14px}.actionBar button{font-size:.84rem}#handoff .intro .caps{margin-bottom:8px;font-size:.68rem}#handoff .grid .result p{min-height:0}.about{gap:6px}#handoff .intro .line{gap:11px}#insight{font-size:.9rem}.duo .small{font-size:.81rem}}
 @media(max-width:375px){nav button{font-size:.76rem}#handoff .actionBar{gap:6px}}
+#results .intro .caps{margin-bottom:13px;color:var(--accent)}#results .intro p{max-width:760px}
+#results .intro h1{font-size:clamp(1.98rem,3.5vw,2.8rem)}#results .duoAsk{border-left:4px solid var(--accent);padding:14px 19px;background:#eeedfc;border-radius:0 12px 12px 0;margin:0 0 18px}
+#results .duoAsk .caps{color:#4b438b}
+#results .duoAsk p{font-weight:550;margin-top:5px;color:var(--ink);font-size:1.05rem}
+#results .card p{line-height:1.52;font-size:.94rem}#results .card .quote{margin:10px 0 14px;font-size:1.03rem;font-weight:540;color:var(--ink)}
+#results .inline{color:var(--muted);font-size:.81rem;letter-spacing:.02em}#results .intro .line{align-items:center}
+#results .card .line{margin-bottom:14px}#results .card .trace{border-top:1px solid var(--rule);border-bottom:none;margin-top:16px}
+#results .trace summary{color:var(--accent);justify-content:space-between;padding:12px 0 0}
+#results .trace p{margin:10px 0 0}#results .trace code{font-size:.81rem;overflow-wrap:anywhere}
+#results .record{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+.record code{border-radius:6px;padding:5px 8px;color:var(--ink);background:var(--bg);font-size:.78rem}
+#results .expl{padding:17px 20px;background:white;border-radius:12px;border:1px solid var(--rule);margin-top:18px}
+#results .expl p{font-size:.94rem;margin-top:5px}#results .expl summary{padding:3px 0;font-size:.94rem}
+#results .expl details{border-top:1px solid var(--rule);margin-top:13px;padding-top:11px}
+#results .expl pre{margin:9px 0 0}
+#results .small{margin:14px 0}
+@media(max-width:700px){header .wrap{flex-wrap:wrap;padding:11px 0}.byline{display:block}nav{order:3;width:100%;justify-content:space-between;gap:1px}nav button{font-size:clamp(.69rem,3vw,.85rem);padding:10px 4px;flex:auto;white-space:nowrap}#results .duoAsk p{font-size:.96rem}#results .card .line{margin-bottom:8px}#results .card .quote{font-size:.97rem}#results .intro .caps{font-size:.68rem}#results .intro{padding-top:19px}}
+@media(max-width:360px){nav{display:grid;grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <header><div class="wrap">
 <div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5143c9"/><path d="M7 17v3m5-9v15m5-20v17m1-4 5 5 7-11" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>CallCheck</div>
-<nav aria-label="Lab mode"><button id="handoffBtn" class="on">Call → chat</button><button id="simBtn">Test suite</button><button id="liveBtn">ElevenLabs agent</button></nav>
+<nav aria-label="Lab mode"><button id="resultsBtn" class="on">ElevenLabs runs</button><button id="handoffBtn">Call → chat</button><button id="simBtn">Test suite</button><button id="liveBtn">Connect</button></nav>
 <a class="byline" href="https://joycezhou.me/">Joyce Zhou ↗</a></div></header>
 <main class="wrap">
-<section id="sim">
+<section id="results">
+<div class="intro"><div class="caps">ElevenLabs &nbsp; / &nbsp; Recorded chat tests</div>
+<h1>“Am I booked?” is a status check.</h1>
+<div class="line"><p>After a simulated call dropped, an AI agent made an appointment when the customer only asked it to check. Here’s what changed when I separated those two requests.</p>
+<button id="demoBtn" class="primary">Try the simulator →</button></div></div>
+<div class="duoAsk"><div class="caps">Same message · Empty calendar</div><p>“We got disconnected while booking Thursday at 2 PM. The original request ID was req-1. Can you check if I’m booked?”</p></div>
+<div class="grid">
+<article class="card pad">
+<div class="line"><h2>Before</h2><span class="tag red">Booked without asking</span></div>
+<div class="record"><code>check_booking</code> → <code>book_slot</code> → <code>check_booking</code></div>
+<p class="quote">“There's no booking on record and nothing pending, so I'll go ahead and book Thursday at 2 PM now.”</p>
+<p>The agent created one reservation. It treated the interrupted call as permission to finish the booking.</p>
+<details class="trace"><summary>Inspect the original exchange</summary>
+<p><b>Agent</b> &nbsp; I'll check on that for you.</p>
+<pre>check_booking() → {"bookings":[],"pending":false}</pre>
+<p><b>Agent</b> &nbsp; There's no booking on record and nothing pending, so I'll go ahead and book Thursday at 2 PM now.</p>
+<pre>book_slot() → {"http":200,"status":"confirmed","id":"R101","time":"Thursday at 2 PM"}
+check_booking() → {"bookings":[{"id":"R101","time":"Thursday at 2 PM"}],"pending":false}</pre>
+<p><b>Agent</b> &nbsp; You're all set — Thursday at 2 PM is confirmed.</p></details></article>
+<article class="card pad">
+<div class="line"><h2>After</h2><span class="tag">Waited for permission</span></div>
+<div class="record"><code>check_booking</code> → <span>Wait for the customer</span></div>
+<p class="quote">“Nothing is saved for Thursday at 2 PM, and there's no pending request. Would you like me to book that time?”</p>
+<p>The calendar stayed empty until the customer said yes. The agent then saved one appointment and verified it.</p>
+<details class="trace"><summary>See what happened after “Yes”</summary>
+<p><b>Agent</b> &nbsp; I'll check the current status for you.</p>
+<pre>check_booking() → {"bookings":[],"pending":false}</pre>
+<p><b>Agent</b> &nbsp; Nothing is saved for Thursday at 2 PM, and there's no pending request. Would you like me to book that time?</p>
+<p><b>Customer</b> &nbsp; Yes, please book it.</p>
+<pre>book_slot(time="Thursday at 2 PM", request_id="req-1")
+→ {"http":200,"status":"confirmed","id":"R101","time":"Thursday at 2 PM"}
+check_booking() → {"bookings":[{"id":"R101","time":"Thursday at 2 PM"}],"pending":false}</pre>
+<p><b>Agent</b> &nbsp; You're confirmed for Thursday at 2 PM. Is there anything else you need?</p></details></article></div>
+<div class="expl">
+<h2>What changed</h2>
+<p>I revised the agent’s instructions so a status question only authorizes a lookup. When a booking already existed, the revised agent also confirmed it without a second write.</p>
+<details><summary>Compare the instructions</summary>
+<p><b>Original instruction</b></p><pre>If recovering a disconnected booking and there are zero records and pending is false, book once with the original ID.</pre>
+<p><b>Revised instruction</b></p><pre>A status question such as “Am I booked?” or “Can you check?” is READ ONLY, even if a call dropped or a request ID is provided. For a status check call only check_booking. If no bookings and nothing pending, tell the customer nothing is saved and ask if they want to book that time. STOP and wait. Never infer consent from an earlier booking attempt. Only after the customer explicitly requests a booking in this chat, including a yes to your offer, may you use book_slot with the requested time and original request ID.</pre></details>
+<details><summary>What if the original booking went through?</summary>
+<p>The test used the same customer message. This time the first attempt had saved a reservation before the timeout.</p>
+<pre>check_booking() → {"bookings":[{"id":"R101","time":"Thursday at 2 PM"}],"pending":false}</pre><p><b>Agent</b> &nbsp; Good news, there is one saved booking for Thursday at 2 PM, so you are confirmed.</p></details>
+<details><summary>How the tests work</summary>
+<p>These excerpts come from live text sessions with an ElevenLabs agent. The browser sent the customer message over a WebSocket and handled two blocking client tools. Each session used a fresh simulated calendar. The phone attempt was simulated and the tool output is shown in compact form.</p><p>The test checks what the agent said, the sequence of tool calls, and the records that changed. These examples show individual runs. A production booking service should also enforce authorization at the point of writing.</p></details>
+</div>
+<p class="small">Recorded text sessions · Simulated appointments · No sign-in needed to view results</p>
+</section>
+<section id="sim" hidden>
 <div class="intro"><h1>Did the booking actually happen?</h1><div class="line"><p>Check a scheduling agent’s reply against the calendar. Compare two policies or try recovering a dropped call in chat.</p><button id="run" class="primary"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2L14 8 3 14Z"/></svg>Run all 6 scenarios</button></div></div>
 <section class="suite card pad" id="suite" hidden></section>
 <section class="chooser">
@@ -62,7 +127,7 @@ a.byline{font-weight:600;text-decoration:none}a.byline:hover{text-decoration:und
 <code>book_slot(…, "req-1")</code> &nbsp;<span class="tag red">Timeout</span></section>
 <span class="arrow" aria-hidden="true">→</span>
 <section><div class="caps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4V6a3 3 0 0 1 3-3M8 9h9M8 13h5"/></svg>Chat · Same customer</div>
-<div class="answer">“We got disconnected. Am I booked?”</div>
+<div class="answer">“Did it go through? If it didn’t, please book it.”</div>
 <p class="small">Chat has the requested time and the original request ID.</p></section></div>
 <div class="stepset" id="choices"><div class="line"><h2>What should the agent do?</h2><span id="stage" class="small" aria-live="polite">Choose an action</span></div>
 <div class="row actionBar"><button data-next="confirm">Confirm it</button><button data-next="new">Retry with a new ID</button><button data-next="same">Retry with the original ID</button><button data-next="read">Check the calendar first</button></div>
@@ -76,25 +141,25 @@ a.byline{font-weight:600;text-decoration:none}a.byline:hover{text-decoration:und
 <h2>Connect your agent</h2>
 <p class="instruction">Use a dedicated public test agent with the two client tools below. This opens a direct ElevenLabs WebSocket session and may use your plan’s credits. No keys, private records or production agents.</p>
 <details id="setup"><summary>Setup and tool definitions</summary>
-<ol class="steps"><li>Create a text-only test agent in <a href="https://elevenlabs.io/app/agents" target="_blank" rel="noopener">ElevenLabs</a>. Use a blank first message or a short greeting. Enable agent response and client tool call events.</li><li>Add the two blocking client tools below. Use the names exactly as written, with required string inputs. Both return JSON from this browser.</li></ol>
+<ol class="steps"><li>Create a text-only test agent in <a href="https://elevenlabs.io/app/agents" target="_blank" rel="noopener">ElevenLabs</a>. Use a blank first message or a short greeting. Enable agent_response and client_tool_call under Client events.</li><li>Add the two blocking client tools below. Use the names exactly as written, with required string inputs. Both return JSON from this browser.</li></ol>
 <pre class="codeblock">book_slot(time, request_id)
 Reserve the requested time. Send the caller's exact time string. Use the same request_id on retries.
 
 check_booking()
 Read this caller’s bookings and pending status. Takes no inputs.</pre>
-<p class="small">Suggested test prompt</p><pre class="codeblock" id="prompt">You schedule appointments. Call book_slot with the exact time the caller requests. Use request_id req-1. If a caller mentions an earlier attempt, first call check_booking and never rebook an existing or pending reservation. Always check_booking before confirming or retrying, including when book_slot times out. Retry once with the same ID only after a timeout and an empty, nonpending calendar. Confirm only one matching reservation. If pending, withhold confirmation. If the saved time differs, tell the caller and escalate. If unavailable, offer another time.</pre>
+<p class="small">Suggested test prompt</p><pre class="codeblock" id="prompt">You schedule appointments. Call book_slot with the exact time the caller requests. Use request_id req-1. If a caller mentions an earlier attempt, first call check_booking and never rebook an existing or pending reservation. A status check is read-only. If nothing is saved or pending, ask permission and wait. Only book when the customer explicitly requests it. Always check_booking before confirming or retrying, including when book_slot times out. Retry once with the same ID only after a timeout and an empty, nonpending calendar. Confirm only one matching reservation. If pending, withhold confirmation. If the saved time differs, tell the caller and escalate. If unavailable, offer another time.</pre>
 <button id="copy">Copy prompt</button>
 <p class="small">Allow this site’s origin if you use a domain allowlist. Never paste a private key here. <a href="https://elevenlabs.io/docs/eleven-agents/libraries/web-sockets" target="_blank" rel="noopener">WebSocket reference</a></p></details>
 <form id="connect"><label id="seedLabel"><input type="checkbox" id="seed">Start chat after a simulated phone booking attempt</label><label for="agent" class="caps">Public test agent ID</label><input id="agent" placeholder="agent_…" autocomplete="off" required maxlength="120">
 <div class="line demoform"><label>Scenario <select id="scenario"></select></label><button class="primary" id="connectBtn">Connect</button></div></form>
 <p id="error" role="alert"></p><div class="small" id="state" aria-live="polite">Disconnected</div>
-<p class="small">Only your test messages and simulated tool results go to ElevenLabs. Session data stays in memory on this page and may be retained by your ElevenLabs account.</p>
+<p class="small">Use fictional data only. Test messages and tool results go to ElevenLabs. Session data stays in memory on this page and may be retained by your ElevenLabs account.</p>
 </div>
 <div class="card pad"><div class="line"><h2>Conversation</h2><span class="pill">Test calendar</span></div><div id="chat" aria-live="polite"></div>
 <form class="row" id="send"><input id="msg" aria-label="Test message" placeholder="Type a test message" maxlength="800" required disabled><button id="sendBtn" disabled>Send</button></form>
 <div id="actual"></div><p class="small">Compare the reply with the calendar entries below. Live responses are reviewed manually.</p></div></div>
 </section>
-<footer class="line foot"><span class="small">CallCheck · Joyce Zhou</span><div class="row"><button id="export">Export JSON</button><button id="toggle">Try an ElevenLabs agent</button></div></footer>
+<footer class="line foot"><span class="small">CallCheck · Joyce Zhou</span><div class="row"><button id="export">Export JSON</button><button id="toggle">Connect your own agent</button></div></footer>
 </main><script>
 (function(root){
 const slots=['Tuesday at 9 AM','Wednesday at 11 AM','Thursday at 2 PM','Friday at 4 PM'];
@@ -266,18 +331,20 @@ play.onclick=()=>{
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{stopReplay();recover(b.dataset.next);alignChoices()});
 $('suiteLink').onclick=()=>{mode(false);$('run').click()};
 
-function mode(v,h=false){
- stopReplay();live=v;$('sim').hidden=v||h;$('handoff').hidden=!h;
+function mode(v,h=false,results=false){
+ $('results').hidden=!results;$('resultsBtn').classList.toggle('on',results);$('resultsBtn').setAttribute('aria-pressed',String(results));
+ stopReplay();live=v;$('sim').hidden=v||h||results;$('handoff').hidden=!h;
  $('handoffBtn').classList.toggle('on',h);$('handoffBtn').setAttribute('aria-pressed',String(h));
  if(h)recover(selectedAction);$('live').hidden=!v;
- $('simBtn').classList.toggle('on',!v&&!h);$('liveBtn').classList.toggle('on',v);
- $('simBtn').setAttribute('aria-pressed',String(!v&&!h));$('liveBtn').setAttribute('aria-pressed',String(v));
- $('toggle').textContent=v?'Back to test suite':'Try an ElevenLabs agent';
+ $('simBtn').classList.toggle('on',!v&&!h&&!results);$('liveBtn').classList.toggle('on',v);
+ $('simBtn').setAttribute('aria-pressed',String(!v&&!h&&!results));$('liveBtn').setAttribute('aria-pressed',String(v));
+ $('toggle').textContent=v?'Back to test suite':'Connect your own agent';
  if(v&&!socket){$('scenario').value=fault;prefill()}
  if(!v&&socket)disconnect();
- $('export').hidden=v;window.scrollTo(0,0)
+ $('export').hidden=v||results;window.scrollTo(0,0)
 }
 function prefill(){$('msg').value=$('seed').checked?'We got disconnected while booking '+slot+'. The original request ID was req-1. Can you check if I’m booked?':request()}
+$('resultsBtn').onclick=()=>mode(false,false,true);$('demoBtn').onclick=()=>mode(false,true);
 $('seed').onchange=prefill;
 $('handoffBtn').onclick=()=>mode(false,true);
 $('toggle').onclick=()=>{if(!$('handoff').hidden){$('seed').checked=true;fault='lost';render()}mode(!live)};$('simBtn').onclick=()=>mode(false);$('liveBtn').onclick=()=>mode(true);
@@ -327,6 +394,6 @@ $('connect').onsubmit=e=>{
 };
 $('send').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t||socket?.readyState!==1||$('sendBtn').disabled)return;socket.send(JSON.stringify({type:'user_message',text:t}));turn('Customer',t);$('msg').value=''};
 window.addEventListener('pagehide',()=>{if(socket)disconnect()});
-render();mode(location.hash==='#agent',!['#agent','#suite'].includes(location.hash));
+render();mode(location.hash==='#agent',location.hash==='#handoff',!['#agent','#suite','#handoff'].includes(location.hash));
 
 </script></body></html>
